@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Instituto Fibonacci</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="dashboard">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">F</div>
+      <h2>Fibonacci</h2>
+      <p id="sidebar-rol">Cargando...</p>
+    </div>
+
+    <button class="nav-item active" onclick="showPage('lector')">
+      <span class="icon">📖</span> Lector Inteligente
+    </button>
+    <button class="nav-item" onclick="showPage('historial')">
+      <span class="icon">📂</span> Mis Documentos
+    </button>
+
+    <!-- Solo visible para profesores -->
+    <div id="menu-profesor" style="display:none">
+      <button class="nav-item" onclick="showPage('estudiantes')">
+        <span class="icon">👥</span> Estudiantes
+      </button>
+      <button class="nav-item" onclick="showPage('cursos')">
+        <span class="icon">📚</span> Cursos
+      </button>
+      <button class="nav-item" onclick="showPage('reportes')">
+        <span class="icon">📊</span> Reportes
+      </button>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="user-info">
+        <div class="name"  id="sidebar-nombre">...</div>
+        <div class="email" id="sidebar-email">...</div>
+      </div>
+      <button class="nav-item" style="margin-top:8px; color:rgba(255,100,100,0.9)"
+              onclick="logout()">
+        <span class="icon">🚪</span> Cerrar sesión
+      </button>
+    </div>
+  </aside>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="main-content">
+
+    <!-- ── PÁGINA: LECTOR ── -->
+    <div id="page-lector">
+      <div class="page-header">
+        <h2>Lector Inteligente</h2>
+        <p>Sube un texto y la IA identificará ideas principales, secundarias y conceptos clave</p>
+      </div>
+
+      <div class="reader-layout">
+
+        <!-- Panel izquierdo: entrada + resultado -->
+        <div>
+          <!-- Entrada de texto -->
+          <div class="card" id="card-entrada">
+            <h3>📝 Ingresa tu texto</h3>
+
+            <div class="upload-area" onclick="document.getElementById('file-input').click()">
+              <div class="upload-icon">📄</div>
+              <p>Haz clic para subir un archivo <strong>.txt</strong></p>
+              <p style="font-size:12px; margin-top:4px">o escribe directamente abajo</p>
+            </div>
+            <input type="file" id="file-input" accept=".txt" style="display:none"
+                   onchange="cargarArchivo(event)">
+
+            <div class="form-group">
+              <label>Título del documento</label>
+              <input type="text" id="titulo-doc" placeholder="Ej: Capítulo 3 — Fotosíntesis">
+            </div>
+
+            <textarea id="texto-input" placeholder="Pega o escribe el texto aquí..."></textarea>
+
+            <button class="btn-analizar" onclick="analizarTexto()">
+              ✨ Analizar con IA
+            </button>
+          </div>
+
+          <!-- Resultado subrayado -->
+          <div class="card" id="card-resultado" style="display:none; margin-top:24px">
+            <h3>📌 Texto analizado</h3>
+
+            <div class="leyenda">
+              <div class="leyenda-item">
+                <div class="leyenda-dot" style="background:#fef08a"></div>
+                <span>Idea principal</span>
+              </div>
+              <div class="leyenda-item">
+                <div class="leyenda-dot" style="background:#bfdbfe"></div>
+                <span>Idea secundaria</span>
+              </div>
+              <div class="leyenda-item">
+                <div class="leyenda-dot" style="background:#bbf7d0"></div>
+                <span>Concepto clave</span>
+              </div>
+            </div>
+
+            <div class="texto-resultado" id="texto-subrayado"></div>
+
+            <button class="btn-primary" style="margin-top:16px; width:auto; padding: 10px 20px"
+                    onclick="document.getElementById('card-entrada').scrollIntoView()">
+              ← Analizar otro texto
+            </button>
+          </div>
+        </div>
+
+        <!-- Panel derecho: resumen + listas -->
+        <div id="panel-resumen" style="display:none">
+
+          <div class="card" style="margin-bottom:16px">
+            <h3>📋 Resumen</h3>
+            <div class="resumen-texto" id="resumen-contenido"></div>
+          </div>
+
+          <div class="card" style="margin-bottom:16px">
+            <h3 style="color:#92400e">💡 Ideas principales</h3>
+            <ul class="lista-items" id="lista-principales"></ul>
+          </div>
+
+          <div class="card" style="margin-bottom:16px">
+            <h3 style="color:#1e40af">🔵 Ideas secundarias</h3>
+            <ul class="lista-items" id="lista-secundarias"></ul>
+          </div>
+
+          <div class="card">
+            <h3 style="color:#065f46">🟢 Conceptos clave</h3>
+            <ul class="lista-items" id="lista-conceptos"></ul>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PÁGINA: HISTORIAL ── -->
+    <div id="page-historial" style="display:none">
+      <div class="page-header">
+        <h2>Mis Documentos</h2>
+        <p>Historial de textos analizados</p>
+      </div>
+      <div class="historial-grid" id="historial-grid">
+        <div class="loading">
+          <div class="spinner"></div>
+          <span>Cargando documentos...</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PÁGINA: ESTUDIANTES ── -->
+    <div id="page-estudiantes" style="display:none">
+      <div class="page-header">
+        <h2>Gestión de Estudiantes</h2>
+        <p>Administra los estudiantes del instituto</p>
+      </div>
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px">
+          <input type="text" id="buscar-estudiante" placeholder="🔍 Buscar estudiante..."
+                 style="width:300px; padding:9px 14px; border:1.5px solid var(--border);
+                        border-radius:8px; font-size:14px"
+                 oninput="filtrarEstudiantes()">
+          <button class="btn-primary" style="width:auto; padding:10px 20px"
+                  onclick="mostrarFormEstudiante()">
+            + Nuevo estudiante
+          </button>
+        </div>
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Correo</th>
+              <th>Documentos</th>
+              <th>Registro</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-estudiantes">
+            <tr><td colspan="4" style="text-align:center; color:var(--text-light); padding:20px">
+              Cargando...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── PÁGINA: CURSOS ── -->
+    <div id="page-cursos" style="display:none">
+      <div class="page-header">
+        <h2>Gestión de Cursos</h2>
+        <p>Administra los cursos del instituto</p>
+      </div>
+      <div class="card">
+        <p style="color:var(--text-light); text-align:center; padding:40px">
+          🚧 Módulo de cursos — próximamente
+        </p>
+      </div>
+    </div>
+
+    <!-- ── PÁGINA: REPORTES ── -->
+    <div id="page-reportes" style="display:none">
+      <div class="page-header">
+        <h2>Reportes</h2>
+        <p>Estadísticas de uso del sistema</p>
+      </div>
+      <div style="display:grid; grid-template-columns: repeat(3,1fr); gap:16px; margin-bottom:24px">
+        <div class="card" style="text-align:center">
+          <div style="font-size:36px; font-weight:800; color:var(--primary)" id="stat-docs">—</div>
+          <div style="color:var(--text-light); font-size:13px; margin-top:4px">Documentos analizados</div>
+        </div>
+        <div class="card" style="text-align:center">
+          <div style="font-size:36px; font-weight:800; color:var(--secondary)" id="stat-users">—</div>
+          <div style="color:var(--text-light); font-size:13px; margin-top:4px">Estudiantes activos</div>
+        </div>
+        <div class="card" style="text-align:center">
+          <div style="font-size:36px; font-weight:800; color:#f59e0b" id="stat-hoy">—</div>
+          <div style="color:var(--text-light); font-size:13px; margin-top:4px">Análisis hoy</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Actividad reciente</h3>
+        <div id="actividad-reciente" style="margin-top:12px; color:var(--text-light); font-size:14px">
+          Cargando...
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="js/auth.js"></script>
+<script src="js/reader.js"></script>
+</body>
+</html>
